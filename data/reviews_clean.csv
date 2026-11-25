@@ -1,0 +1,5 @@
+﻿date,rating,language,text,location_id,source,text_clean,n_words
+2026-01-15,5,el,Δοκιμαστική κριτική,5,test,δοκιμαστική κριτική,2
+2026-02-03,2,en,Test review,5,test,test review,2
+2026-01-15,5,el,Δοκιμαστική κριτική,6,test,δοκιμαστική κριτική,2
+2026-02-03,2,en,Test review,6,test,test review,2
