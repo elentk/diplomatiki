@@ -2,43 +2,46 @@ from pathlib import Path
 import re
 import pandas as pd
 
-# Πού βρίσκονται τα αρχεία
+# τοποθεσια των αρχειων
 project_folder = Path(__file__).parent.parent
 input_file = project_folder / "data" / "reviews_raw.csv"
 output_file = project_folder / "data" / "reviews_clean.csv"
 
 
 def clean_text(text):
-    # Αν δεν είναι κείμενο (π.χ. κενό κελί), επέστρεψε άδειο
+    #φιλτραρισμα επιστρεφει κενο αν δδεν βρει κειμενο
     if not isinstance(text, str):
         return ""
-    text = text.lower()                               # 1. όλα πεζά
-    text = re.sub(r"https?://\S+|www\.\S+", " ", text)  # 2. σβήσε links
-    text = re.sub(r"#(\w+)", r"\1", text)              # 3. #χιόνι -> χιόνι
-    text = re.sub(r"[^\w\s]|[\d_]", " ", text)         # 4. σβήσε στίξη, emoji, αριθμούς
-    text = re.sub(r"\s+", " ", text).strip()           # 5. ένα κενό ανάμεσα στις λέξεις
+    text = text.lower()                                   # 1 - πεζα
+    text = re.sub(r"https?://\S+|www\.\S+", " ", text)    # 2 - σβηνει οτι λινκ βρει
+    text = re.sub(r"#(\w+)", r"\1", text)                 # 3 - σβηνει οτι συμβολο hashtags (#) βρει
+    text = re.sub(r"[^\w\s]|[\d_]", " ", text)            # 4 - σβηνει σημεια στιξεις, αριθμους κααι εμοτζι
+    text = re.sub(r"\s+", " ", text).strip()              # 5 - σε περιπτοση που υπαρχει παραπανω απο ενα κενο αναμεσα στις λεξεις αφηνει μονο ενα
     return text
 
 
-# Διάβασε τις ακατέργαστες κριτικές
+# διαβαζει ακατεργαστες κριτικες
 reviews = pd.read_csv(input_file)
 print("Κριτικές πριν:", len(reviews))
 
-# Σβήσε διπλότυπα: ίδια τοποθεσία + ίδιο κείμενο
+# σβηνει διπλοτυπες κριτικες(ιδιες τοποθεσιες και ιδιο κειμενο)
 reviews = reviews.drop_duplicates(subset=["location_id", "text"])
 print("Μετά τα διπλότυπα:", len(reviews))
 
-# Καθάρισε κάθε κείμενο, σε νέα στήλη
+# φιλτραρει ταα κειμενα σε νεα στηλη
 reviews["text_clean"] = reviews["text"].apply(clean_text)
 
-# Μέτρα τις λέξεις και κράτα μόνο όσες έχουν τουλάχιστον μία
+# μετρα τις λεξεις και κρατα μια απο την καθε μια
 reviews["n_words"] = reviews["text_clean"].str.split().str.len()
 reviews = reviews[reviews["n_words"] > 0]
 print("Μετά τις άδειες:", len(reviews))
 
-# Δείξε πριν και μετά
+# δειχνει πριν και μετα 
 print(reviews[["text", "text_clean"]])
 
-# Αποθήκευση
+# Κράτα μόνο τις στήλες που χρειάζονται, με το καθαρό κείμενο (όχι το αρχικό)
+reviews = reviews[["location_id", "source", "date", "rating", "language", "text_clean", "n_words"]]
+
+# Αποθηκευση
 reviews.to_csv(output_file, index=False, encoding="utf-8-sig")
 print("Αποθηκεύτηκαν στο", output_file)
